@@ -1,0 +1,17 @@
+{
+  "name": "MyGuardian",
+  "short_name": "MyGuardian",
+  "description": "On-device personal safety monitoring with trusted-circle alerts.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b1220",
+  "theme_color": "#0b1220",
+  "icons": [
+    {
+      "src": "/shield.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

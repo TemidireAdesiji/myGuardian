@@ -1,0 +1,259 @@
+import { Shield, ShieldCheck, Loader2, Mic, AudioWaveform, Siren, Users, MessageSquareText, AlertTriangle } from 'lucide-react'
+import { useGuardianStore } from '../lib/store'
+import { guardian } from '../lib/guardian'
+import { describeTrigger } from '../alerts/dispatch'
+import { Card } from './ui'
+
+export function Dashboard({ onNavigate }: { onNavigate: (tab: string) => void }) {
+  const guardState = useGuardianStore((s) => s.guardState)
+  const guardError = useGuardianStore((s) => s.guardError)
+  const modelStatus = useGuardianStore((s) => s.modelStatus)
+  const speechSupported = useGuardianStore((s) => s.speechSupported)
+  const settings = useGuardianStore((s) => s.settings)
+  const contacts = useGuardianStore((s) => s.contacts)
+  const phrases = useGuardianStore((s) => s.phrases)
+  const audioLevel = useGuardianStore((s) => s.audioLevel)
+  const topSounds = useGuardianStore((s) => s.topSounds)
+  const lastTranscript = useGuardianStore((s) => s.lastTranscript)
+  const alerts = useGuardianStore((s) => s.alerts)
+
+  const guarding = guardState === 'guarding'
+  const starting = guardState === 'starting'
+  const enabledPhrases = phrases.filter((p) => p.enabled).length
+  const recentAlerts = alerts.slice(0, 3)
+
+  return (
+    <div className="grid gap-5 lg:grid-cols-[1.2fr_1fr]">
+      {/* ---- Guard control ---- */}
+      <Card className="flex flex-col items-center justify-center py-10">
+        <button
+          onClick={() => (guarding || starting ? guardian.stopGuarding() : void guardian.startGuarding())}
+          disabled={starting}
+          aria-label={guarding ? 'Stop guarding' : 'Start guarding'}
+          className={`relative flex h-44 w-44 items-center justify-center rounded-full border-2 transition-all duration-300 ${
+            guarding
+              ? 'guard-ring border-emerald-400 bg-emerald-500/10 text-emerald-300 shadow-[0_0_60px_-10px_rgb(52_211_153/0.5)]'
+              : starting
+                ? 'border-slate-600 bg-slate-900 text-slate-400'
+                : 'border-slate-700 bg-slate-900 text-slate-400 hover:border-emerald-500/50 hover:text-emerald-300'
+          }`}
+        >
+          <div className="flex flex-col items-center gap-2">
+            {starting ? (
+              <Loader2 className="h-12 w-12 animate-spin" />
+            ) : guarding ? (
+              <ShieldCheck className="h-12 w-12" />
+            ) : (
+              <Shield className="h-12 w-12" />
+            )}
+            <span className="text-sm font-semibold tracking-wide">
+              {starting ? 'Starting…' : guarding ? 'Guarding' : 'Tap to guard'}
+            </span>
+          </div>
+        </button>
+
+        <p className="mt-6 max-w-xs text-center text-sm text-slate-400">
+          {guarding
+            ? 'Listening for your distress phrases and ambient threat sounds. Everything stays on this device.'
+            : 'Arm MyGuardian to passively listen for distress phrases and threat sounds like gunshots, screams, and breaking glass.'}
+        </p>
+
+        {guardError && (
+          <p className="mt-3 max-w-sm rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-center text-xs text-rose-300">
+            {guardError}
+          </p>
+        )}
+
+        <div className="mt-6 flex flex-wrap justify-center gap-2 text-xs">
+          <StatusChip
+            ok={modelStatus === 'ready'}
+            busy={modelStatus === 'loading'}
+            label={
+              modelStatus === 'loading'
+                ? 'Loading YAMNet…'
+                : modelStatus === 'ready'
+                  ? 'Sound AI ready'
+                  : modelStatus === 'failed'
+                    ? 'Sound AI failed'
+                    : 'Sound AI idle'
+            }
+            icon={<AudioWaveform className="h-3.5 w-3.5" />}
+          />
+          <StatusChip
+            ok={speechSupported && guarding && settings.phraseDetection}
+            busy={false}
+            label={
+              !speechSupported
+                ? 'Speech recognition unavailable'
+                : settings.phraseDetection
+                  ? guarding
+                    ? 'Phrase listening on'
+                    : 'Phrase listening armed'
+                  : 'Phrase listening off'
+            }
+            icon={<Mic className="h-3.5 w-3.5" />}
+          />
+        </div>
+
+        <button
+          onClick={() => guardian.trigger({ kind: 'manual' })}
+          className="mt-8 inline-flex items-center gap-2 rounded-xl border border-rose-500/40 bg-rose-500/10 px-5 py-2.5 text-sm font-semibold text-rose-300 transition hover:bg-rose-500/20"
+        >
+          <Siren className="h-4 w-4" />
+          SOS — alert my circle now
+        </button>
+      </Card>
+
+      <div className="flex flex-col gap-5">
+        {/* ---- Live monitor ---- */}
+        <Card title="Live monitor">
+          {guarding ? (
+            <div className="space-y-4">
+              <div>
+                <div className="mb-1.5 flex justify-between text-xs text-slate-400">
+                  <span>Microphone level</span>
+                </div>
+                <div className="h-2 overflow-hidden rounded-full bg-slate-800">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-emerald-300 transition-[width] duration-150"
+                    style={{ width: `${Math.round(audioLevel * 100)}%` }}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <p className="mb-2 text-xs text-slate-400">Sounds detected</p>
+                {topSounds.length === 0 ? (
+                  <p className="text-sm text-slate-500">Quiet — nothing notable.</p>
+                ) : (
+                  <ul className="space-y-1.5">
+                    {topSounds.map((s) => (
+                      <li key={s.label} className="flex items-center gap-3 text-sm">
+                        <span className="flex-1 truncate text-slate-300">{s.label}</span>
+                        <div className="h-1.5 w-24 overflow-hidden rounded-full bg-slate-800">
+                          <div
+                            className="h-full rounded-full bg-sky-400"
+                            style={{ width: `${Math.round(s.score * 100)}%` }}
+                          />
+                        </div>
+                        <span className="w-9 text-right text-xs tabular-nums text-slate-500">
+                          {Math.round(s.score * 100)}%
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+
+              {settings.phraseDetection && speechSupported && (
+                <div>
+                  <p className="mb-1 text-xs text-slate-400">Heard speech</p>
+                  <p className="min-h-5 text-sm text-slate-500 italic">
+                    {lastTranscript ? `“…${lastTranscript}”` : 'Listening…'}
+                  </p>
+                </div>
+              )}
+            </div>
+          ) : (
+            <p className="py-4 text-sm text-slate-500">
+              Start guarding to see live audio analysis here.
+            </p>
+          )}
+        </Card>
+
+        {/* ---- Readiness ---- */}
+        <Card title="Readiness">
+          <div className="grid grid-cols-2 gap-3">
+            <button
+              onClick={() => onNavigate('circle')}
+              className="rounded-xl border border-slate-800 bg-slate-950/40 p-4 text-left transition hover:border-emerald-500/40"
+            >
+              <Users className="mb-2 h-5 w-5 text-emerald-400" />
+              <p className="text-2xl font-semibold tabular-nums">{contacts.length}</p>
+              <p className="text-xs text-slate-400">trusted contacts</p>
+              {contacts.length === 0 && (
+                <p className="mt-1 text-[11px] text-amber-400">Add at least one →</p>
+              )}
+            </button>
+            <button
+              onClick={() => onNavigate('phrases')}
+              className="rounded-xl border border-slate-800 bg-slate-950/40 p-4 text-left transition hover:border-emerald-500/40"
+            >
+              <MessageSquareText className="mb-2 h-5 w-5 text-emerald-400" />
+              <p className="text-2xl font-semibold tabular-nums">{enabledPhrases}</p>
+              <p className="text-xs text-slate-400">distress phrases armed</p>
+              {enabledPhrases === 0 && (
+                <p className="mt-1 text-[11px] text-amber-400">Set one up →</p>
+              )}
+            </button>
+          </div>
+        </Card>
+
+        {/* ---- Recent alerts ---- */}
+        <Card
+          title="Recent alerts"
+          action={
+            alerts.length > 0 && (
+              <button
+                onClick={() => onNavigate('history')}
+                className="text-xs text-emerald-400 hover:text-emerald-300"
+              >
+                View all
+              </button>
+            )
+          }
+        >
+          {recentAlerts.length === 0 ? (
+            <p className="py-2 text-sm text-slate-500">No alerts yet — that’s a good thing.</p>
+          ) : (
+            <ul className="space-y-2">
+              {recentAlerts.map((a) => (
+                <li key={a.id} className="flex items-center gap-3 text-sm">
+                  <AlertTriangle
+                    className={`h-4 w-4 shrink-0 ${
+                      a.status === 'sent' ? 'text-rose-400' : 'text-slate-500'
+                    }`}
+                  />
+                  <span className="flex-1 truncate text-slate-300">{describeTrigger(a)}</span>
+                  <span className="text-xs whitespace-nowrap text-slate-500">
+                    {new Date(a.createdAt).toLocaleTimeString([], {
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+      </div>
+    </div>
+  )
+}
+
+function StatusChip({
+  ok,
+  busy,
+  label,
+  icon,
+}: {
+  ok: boolean
+  busy: boolean
+  label: string
+  icon: React.ReactNode
+}) {
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 ${
+        busy
+          ? 'border-sky-500/30 bg-sky-500/10 text-sky-300'
+          : ok
+            ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
+            : 'border-slate-700 bg-slate-900 text-slate-400'
+      }`}
+    >
+      {icon}
+      {label}
+    </span>
+  )
+}
