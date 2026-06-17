@@ -6,6 +6,7 @@ import { Phrases } from './components/Phrases'
 import { AlertHistory } from './components/AlertHistory'
 import { Settings } from './components/Settings'
 import { AlertOverlay } from './components/AlertOverlay'
+import { Onboarding } from './onboarding/Onboarding'
 import { useGuardianStore } from './lib/store'
 
 type Tab = 'dashboard' | 'circle' | 'phrases' | 'history' | 'settings'
@@ -21,6 +22,10 @@ const TABS: { id: Tab; label: string; icon: typeof Shield }[] = [
 export default function App() {
   const [tab, setTab] = useState<Tab>('dashboard')
   const activeAlert = useGuardianStore((s) => s.activeAlert)
+  const onboarded = useGuardianStore((s) => s.onboarded)
+  const setOnboarded = useGuardianStore((s) => s.setOnboarded)
+
+  if (!onboarded) return <Onboarding onComplete={() => setOnboarded(true)} />
 
   return (
     <div className="mx-auto flex h-full max-w-5xl flex-col px-4 pt-6 pb-24 sm:px-6 md:pb-8">

@@ -1,3 +1,4 @@
+import { Play } from 'lucide-react'
 import { useGuardianStore } from '../lib/store'
 import type { Sensitivity } from '../lib/types'
 import { Card, inputClass } from './ui'
@@ -11,6 +12,7 @@ const SENSITIVITIES: { value: Sensitivity; label: string; hint: string }[] = [
 export function Settings() {
   const settings = useGuardianStore((s) => s.settings)
   const updateSettings = useGuardianStore((s) => s.updateSettings)
+  const setOnboarded = useGuardianStore((s) => s.setOnboarded)
 
   return (
     <div className="grid gap-5 lg:grid-cols-2">
@@ -107,6 +109,13 @@ export function Settings() {
           MyGuardian makes are downloading the YAMNet model and delivering alerts to your webhook,
           if you configure one.
         </p>
+        <button
+          onClick={() => setOnboarded(false)}
+          className="mt-4 inline-flex items-center gap-2 rounded-xl border border-slate-700 px-4 py-2.5 text-sm font-medium text-slate-300 transition hover:border-slate-500 hover:text-slate-100"
+        >
+          <Play className="h-4 w-4" />
+          Replay the intro & sound demos
+        </button>
       </Card>
     </div>
   )

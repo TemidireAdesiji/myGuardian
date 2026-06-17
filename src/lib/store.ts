@@ -20,6 +20,7 @@ export const DEFAULT_SETTINGS: Settings = {
 
 interface GuardianStore {
   // ----- persisted -----
+  onboarded: boolean
   contacts: Contact[]
   phrases: DistressPhrase[]
   settings: Settings
@@ -36,6 +37,7 @@ interface GuardianStore {
   activeAlert: AlertRecord | null
   countdownEndsAt: number | null
 
+  setOnboarded: (v: boolean) => void
   addContact: (c: Omit<Contact, 'id'>) => void
   removeContact: (id: string) => void
   addPhrase: (text: string) => void
@@ -52,6 +54,7 @@ const newId = () =>
 export const useGuardianStore = create<GuardianStore>()(
   persist(
     (set) => ({
+      onboarded: false,
       contacts: [],
       phrases: [],
       settings: DEFAULT_SETTINGS,
@@ -69,6 +72,7 @@ export const useGuardianStore = create<GuardianStore>()(
       activeAlert: null,
       countdownEndsAt: null,
 
+      setOnboarded: (v) => set({ onboarded: v }),
       addContact: (c) =>
         set((s) => ({ contacts: [...s.contacts, { ...c, id: newId() }] })),
       removeContact: (id) =>
@@ -101,6 +105,7 @@ export const useGuardianStore = create<GuardianStore>()(
     {
       name: 'myguardian',
       partialize: (s) => ({
+        onboarded: s.onboarded,
         contacts: s.contacts,
         phrases: s.phrases,
         settings: s.settings,

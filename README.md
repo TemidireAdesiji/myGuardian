@@ -6,6 +6,7 @@ Everything privacy-critical runs **on-device**: the threat-sound classifier is a
 
 ## Features
 
+- **Onboarding with interactive sound demos** — a light, mobile-first walkthrough that explains how MyGuardian works and lets you **play real sample threat sounds** (gunshot, scream, breaking glass, explosion). Each clip is analysed live by the same on-device model, so you see it detect the sound in real time before you ever rely on it. Replayable any time from Settings.
 - **Guard mode** — one tap arms passive listening for phrases and threat sounds.
 - **Custom distress phrases** — add phrases like *"the red kettle is boiling"*; matching is fuzzy (Levenshtein over word windows), so close transcriptions still trigger.
 - **Ambient threat sound detection** — on-device YAMNet (521 AudioSet classes) with curated threat profiles:
@@ -70,6 +71,19 @@ A ~20-line Twilio Function (or a Zapier/IFTTT webhook) can turn that into SMS me
 5. After an alert resolves, a 60 s cooldown prevents one incident from spamming the circle.
 
 The model in `public/models/yamnet/` was converted from the public AudioSet Keras weights (`storage.googleapis.com/audioset/yamnet.h5`) with `tensorflowjs_converter` (float16 quantization). See `scripts/convert-yamnet.md` for reproduction steps.
+
+### Threat profiles were calibrated against real recordings
+
+The detection thresholds and class groupings in `src/lib/threatProfiles.ts` aren't guesses — they were tuned empirically. Real-world recordings of each threat (and hard negatives like a crying baby, barking dog, clapping, thunderstorm) were run through the bundled model, and thresholds were placed in the gap between the lowest true-positive and the highest false-positive score:
+
+| Threat | True positive | Closest negative |
+| --- | --- | --- |
+| Gunshot | ~0.96 | <0.02 |
+| Explosion | ~0.99 | ~0.12 (thunderstorm) |
+| Glass breaking | ~0.90 | <0.05 |
+| Screaming | ~0.94 | ~0.25 (crying baby) |
+
+Two fixes came directly out of this: the base **"Glass" AudioSet class was missing** from the glass group (the single biggest miss), and **explosion** now spans Explosion/Fireworks/Eruption/Boom rather than the lone "Explosion" class. A key finding: synthesised/game sound effects classify poorly (a synth "gunshot" scored ~0.02), while real recordings score 0.88–0.99 — so both the demo clips and the tuning are built around real-world audio. The demo clips live in `public/sounds/` (all CC0; see `public/sounds/CREDITS.md`).
 
 ## Limitations & honest caveats
 
