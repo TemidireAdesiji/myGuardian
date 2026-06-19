@@ -80,7 +80,7 @@ function Sent({ alert }: { alert: AlertRecord }) {
           <button
             onClick={() => guardian.dismissSentAlert()}
             aria-label="Dismiss"
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+            className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-600"
           >
             <X className="h-5 w-5" />
           </button>
@@ -118,7 +118,7 @@ function Sent({ alert }: { alert: AlertRecord }) {
               >
                 <MessageSquare className="h-4 w-4 text-emerald-600" />
                 Text {c.name}
-                <span className="ml-auto text-xs text-slate-400">{c.phone}</span>
+                <span className="ml-auto text-xs text-slate-500">{c.phone}</span>
               </a>
             ))}
           </div>

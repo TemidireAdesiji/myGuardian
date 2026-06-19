@@ -73,7 +73,7 @@ export default function App() {
               key={id}
               onClick={() => setTab(id)}
               className={`flex flex-col items-center gap-0.5 rounded-lg px-3 py-1 text-[11px] font-medium transition-colors ${
-                tab === id ? 'text-emerald-700' : 'text-slate-400'
+                tab === id ? 'text-emerald-700' : 'text-slate-500'
               }`}
             >
               <Icon className="h-5 w-5" />

@@ -23,7 +23,7 @@ export function AlertHistory() {
             onClick={() => {
               if (confirm('Clear all alert history?')) clearAlerts()
             }}
-            className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-rose-500"
+            className="inline-flex items-center gap-1.5 text-xs text-slate-500 hover:text-rose-500"
           >
             <Trash2 className="h-3.5 w-3.5" />
             Clear

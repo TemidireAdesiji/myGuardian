@@ -30,12 +30,12 @@ export function Dashboard({ onNavigate }: { onNavigate: (tab: string) => void })
           onClick={() => (guarding || starting ? guardian.stopGuarding() : void guardian.startGuarding())}
           disabled={starting}
           aria-label={guarding ? 'Stop guarding' : 'Start guarding'}
-          className={`relative flex h-44 w-44 items-center justify-center rounded-full border-2 transition-all duration-300 ${
+          className={`group relative flex h-44 w-44 items-center justify-center rounded-full border-2 transition-all duration-300 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-500/25 ${
             guarding
-              ? 'guard-ring border-emerald-500 bg-emerald-50 text-emerald-600 shadow-[0_0_60px_-12px_rgb(16_185_129/0.45)]'
+              ? 'guard-ring border-emerald-500 bg-emerald-50 text-emerald-600 shadow-[0_0_70px_-12px_rgb(16_185_129/0.5)]'
               : starting
-                ? 'border-slate-200 bg-slate-50 text-slate-400'
-                : 'border-slate-200 bg-slate-50 text-slate-400 hover:border-emerald-400 hover:bg-emerald-50/60 hover:text-emerald-600'
+                ? 'border-emerald-200 bg-emerald-50/50 text-emerald-500'
+                : 'border-emerald-300 bg-emerald-50/60 text-emerald-600 shadow-sm shadow-emerald-600/10 hover:border-emerald-500 hover:bg-emerald-100/70 hover:shadow-lg hover:shadow-emerald-600/20 active:scale-[0.98]'
           }`}
         >
           <div className="flex flex-col items-center gap-2">
@@ -124,7 +124,7 @@ export function Dashboard({ onNavigate }: { onNavigate: (tab: string) => void })
               <div>
                 <p className="mb-2 text-xs text-slate-500">Sounds detected</p>
                 {topSounds.length === 0 ? (
-                  <p className="text-sm text-slate-400">Quiet — nothing notable.</p>
+                  <p className="text-sm text-slate-500">Quiet — nothing notable.</p>
                 ) : (
                   <ul className="space-y-1.5">
                     {topSounds.map((s) => (
@@ -136,7 +136,7 @@ export function Dashboard({ onNavigate }: { onNavigate: (tab: string) => void })
                             style={{ width: `${Math.round(s.score * 100)}%` }}
                           />
                         </div>
-                        <span className="w-9 text-right text-xs tabular-nums text-slate-400">
+                        <span className="w-9 text-right text-xs tabular-nums text-slate-500">
                           {Math.round(s.score * 100)}%
                         </span>
                       </li>
@@ -148,14 +148,14 @@ export function Dashboard({ onNavigate }: { onNavigate: (tab: string) => void })
               {settings.phraseDetection && speechSupported && (
                 <div>
                   <p className="mb-1 text-xs text-slate-500">Heard speech</p>
-                  <p className="min-h-5 text-sm text-slate-400 italic">
+                  <p className="min-h-5 text-sm text-slate-500 italic">
                     {lastTranscript ? `“…${lastTranscript}”` : 'Listening…'}
                   </p>
                 </div>
               )}
             </div>
           ) : (
-            <p className="py-4 text-sm text-slate-400">
+            <p className="py-4 text-sm text-slate-500">
               Start guarding to see live audio analysis here.
             </p>
           )}
@@ -204,7 +204,7 @@ export function Dashboard({ onNavigate }: { onNavigate: (tab: string) => void })
           }
         >
           {recentAlerts.length === 0 ? (
-            <p className="py-2 text-sm text-slate-400">No alerts yet — that’s a good thing.</p>
+            <p className="py-2 text-sm text-slate-500">No alerts yet — that’s a good thing.</p>
           ) : (
             <ul className="space-y-2">
               {recentAlerts.map((a) => (
@@ -215,7 +215,7 @@ export function Dashboard({ onNavigate }: { onNavigate: (tab: string) => void })
                     }`}
                   />
                   <span className="flex-1 truncate text-slate-700">{describeTrigger(a)}</span>
-                  <span className="text-xs whitespace-nowrap text-slate-400">
+                  <span className="text-xs whitespace-nowrap text-slate-500">
                     {new Date(a.createdAt).toLocaleTimeString([], {
                       hour: '2-digit',
                       minute: '2-digit',
