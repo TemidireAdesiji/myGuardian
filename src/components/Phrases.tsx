@@ -20,7 +20,7 @@ export function Phrases() {
   return (
     <div className="grid gap-5 lg:grid-cols-2">
       <Card title="Distress phrases">
-        <p className="mb-4 text-sm text-slate-400">
+        <p className="mb-4 text-sm text-slate-500">
           When MyGuardian hears one of these phrases while guarding, it starts an alert. Saying it
           naturally in a sentence works too.
         </p>
@@ -34,7 +34,7 @@ export function Phrases() {
             {phrases.map((p) => (
               <li
                 key={p.id}
-                className="flex items-center gap-3 rounded-xl border border-slate-800 bg-slate-950/40 px-4 py-3"
+                className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50/60 px-4 py-3 transition hover:border-slate-300"
               >
                 <button
                   role="switch"
@@ -42,18 +42,18 @@ export function Phrases() {
                   aria-label={`Toggle phrase "${p.text}"`}
                   onClick={() => togglePhrase(p.id)}
                   className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
-                    p.enabled ? 'bg-emerald-500' : 'bg-slate-700'
+                    p.enabled ? 'bg-emerald-600' : 'bg-slate-300'
                   }`}
                 >
                   <span
-                    className={`absolute top-0.5 h-5 w-5 rounded-full bg-white transition-all ${
+                    className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-all ${
                       p.enabled ? 'left-[1.375rem]' : 'left-0.5'
                     }`}
                   />
                 </button>
                 <p
                   className={`flex-1 text-sm ${
-                    p.enabled ? 'text-slate-200' : 'text-slate-500 line-through'
+                    p.enabled ? 'text-slate-800' : 'text-slate-400 line-through'
                   }`}
                 >
                   “{p.text}”
@@ -61,7 +61,7 @@ export function Phrases() {
                 <button
                   onClick={() => removePhrase(p.id)}
                   aria-label={`Delete phrase "${p.text}"`}
-                  className="rounded-lg p-2 text-slate-500 transition hover:bg-rose-500/10 hover:text-rose-400"
+                  className="rounded-lg p-2 text-slate-400 transition hover:bg-rose-50 hover:text-rose-500"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
@@ -88,8 +88,8 @@ export function Phrases() {
             Add phrase
           </button>
         </form>
-        <div className="mt-5 rounded-xl border border-slate-800 bg-slate-950/40 p-4 text-xs leading-relaxed text-slate-400">
-          <p className="mb-1 font-medium text-slate-300">Tips for a good phrase</p>
+        <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50/60 p-4 text-xs leading-relaxed text-slate-500">
+          <p className="mb-1 font-semibold text-slate-700">Tips for a good phrase</p>
           <ul className="list-inside list-disc space-y-1">
             <li>Use 3–5 words — single words trigger false alarms.</li>
             <li>Pick something you can say naturally under pressure.</li>

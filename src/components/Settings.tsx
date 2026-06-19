@@ -32,16 +32,16 @@ export function Settings() {
           />
 
           <div>
-            <p className="mb-2 text-sm font-medium text-slate-200">Sound sensitivity</p>
+            <p className="mb-2 text-sm font-medium text-slate-700">Sound sensitivity</p>
             <div className="grid grid-cols-3 gap-2">
               {SENSITIVITIES.map((s) => (
                 <button
                   key={s.value}
                   onClick={() => updateSettings({ sensitivity: s.value })}
-                  className={`rounded-xl border px-3 py-2 text-sm transition ${
+                  className={`rounded-xl border px-3 py-2 text-sm font-medium transition ${
                     settings.sensitivity === s.value
-                      ? 'border-emerald-500/60 bg-emerald-500/10 text-emerald-300'
-                      : 'border-slate-700 text-slate-400 hover:border-slate-500'
+                      ? 'border-emerald-300 bg-emerald-50 text-emerald-700'
+                      : 'border-slate-200 text-slate-500 hover:border-slate-300 hover:bg-slate-50'
                   }`}
                 >
                   {s.label}
@@ -58,7 +58,7 @@ export function Settings() {
       <Card title="Alerting">
         <div className="space-y-5">
           <div>
-            <p className="mb-2 text-sm font-medium text-slate-200">
+            <p className="mb-2 text-sm font-medium text-slate-700">
               Cancel window: {settings.countdownSeconds}s
             </p>
             <input
@@ -68,7 +68,7 @@ export function Settings() {
               step={1}
               value={settings.countdownSeconds}
               onChange={(e) => updateSettings({ countdownSeconds: Number(e.target.value) })}
-              className="w-full accent-emerald-500"
+              className="w-full accent-emerald-600"
             />
             <p className="mt-1 text-xs text-slate-500">
               How long you have to cancel a false alarm before the alert goes out.
@@ -83,7 +83,7 @@ export function Settings() {
           />
 
           <div>
-            <p className="mb-2 text-sm font-medium text-slate-200">Alert webhook URL</p>
+            <p className="mb-2 text-sm font-medium text-slate-700">Alert webhook URL</p>
             <input
               className={inputClass}
               type="url"
@@ -101,7 +101,7 @@ export function Settings() {
       </Card>
 
       <Card title="Privacy" className="lg:col-span-2">
-        <p className="text-sm leading-relaxed text-slate-400">
+        <p className="text-sm leading-relaxed text-slate-500">
           Threat sound analysis runs entirely on this device — audio never leaves it. Distress
           phrase detection uses your browser’s speech recognition, which on some platforms is
           processed by the OS vendor’s speech service. Contacts, phrases, settings, and alert
@@ -111,7 +111,7 @@ export function Settings() {
         </p>
         <button
           onClick={() => setOnboarded(false)}
-          className="mt-4 inline-flex items-center gap-2 rounded-xl border border-slate-700 px-4 py-2.5 text-sm font-medium text-slate-300 transition hover:border-slate-500 hover:text-slate-100"
+          className="mt-4 inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:border-slate-300 hover:bg-slate-50"
         >
           <Play className="h-4 w-4" />
           Replay the intro & sound demos
@@ -135,7 +135,7 @@ function Toggle({
   return (
     <div className="flex items-start justify-between gap-4">
       <div>
-        <p className="text-sm font-medium text-slate-200">{label}</p>
+        <p className="text-sm font-medium text-slate-800">{label}</p>
         <p className="mt-0.5 text-xs text-slate-500">{hint}</p>
       </div>
       <button
@@ -144,11 +144,11 @@ function Toggle({
         aria-label={label}
         onClick={() => onChange(!checked)}
         className={`relative mt-0.5 h-6 w-11 shrink-0 rounded-full transition-colors ${
-          checked ? 'bg-emerald-500' : 'bg-slate-700'
+          checked ? 'bg-emerald-600' : 'bg-slate-300'
         }`}
       >
         <span
-          className={`absolute top-0.5 h-5 w-5 rounded-full bg-white transition-all ${
+          className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-all ${
             checked ? 'left-[1.375rem]' : 'left-0.5'
           }`}
         />

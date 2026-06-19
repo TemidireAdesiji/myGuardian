@@ -32,10 +32,10 @@ export function Dashboard({ onNavigate }: { onNavigate: (tab: string) => void })
           aria-label={guarding ? 'Stop guarding' : 'Start guarding'}
           className={`relative flex h-44 w-44 items-center justify-center rounded-full border-2 transition-all duration-300 ${
             guarding
-              ? 'guard-ring border-emerald-400 bg-emerald-500/10 text-emerald-300 shadow-[0_0_60px_-10px_rgb(52_211_153/0.5)]'
+              ? 'guard-ring border-emerald-500 bg-emerald-50 text-emerald-600 shadow-[0_0_60px_-12px_rgb(16_185_129/0.45)]'
               : starting
-                ? 'border-slate-600 bg-slate-900 text-slate-400'
-                : 'border-slate-700 bg-slate-900 text-slate-400 hover:border-emerald-500/50 hover:text-emerald-300'
+                ? 'border-slate-200 bg-slate-50 text-slate-400'
+                : 'border-slate-200 bg-slate-50 text-slate-400 hover:border-emerald-400 hover:bg-emerald-50/60 hover:text-emerald-600'
           }`}
         >
           <div className="flex flex-col items-center gap-2">
@@ -52,14 +52,14 @@ export function Dashboard({ onNavigate }: { onNavigate: (tab: string) => void })
           </div>
         </button>
 
-        <p className="mt-6 max-w-xs text-center text-sm text-slate-400">
+        <p className="mt-6 max-w-xs text-center text-sm leading-relaxed text-slate-500">
           {guarding
             ? 'Listening for your distress phrases and ambient threat sounds. Everything stays on this device.'
             : 'Arm MyGuardian to passively listen for distress phrases and threat sounds like gunshots, screams, and breaking glass.'}
         </p>
 
         {guardError && (
-          <p className="mt-3 max-w-sm rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-center text-xs text-rose-300">
+          <p className="mt-3 max-w-sm rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-center text-xs text-rose-600">
             {guardError}
           </p>
         )}
@@ -97,7 +97,7 @@ export function Dashboard({ onNavigate }: { onNavigate: (tab: string) => void })
 
         <button
           onClick={() => guardian.trigger({ kind: 'manual' })}
-          className="mt-8 inline-flex items-center gap-2 rounded-xl border border-rose-500/40 bg-rose-500/10 px-5 py-2.5 text-sm font-semibold text-rose-300 transition hover:bg-rose-500/20"
+          className="mt-8 inline-flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-5 py-2.5 text-sm font-semibold text-rose-600 transition hover:bg-rose-100 active:scale-[0.99]"
         >
           <Siren className="h-4 w-4" />
           SOS — alert my circle now
@@ -110,33 +110,33 @@ export function Dashboard({ onNavigate }: { onNavigate: (tab: string) => void })
           {guarding ? (
             <div className="space-y-4">
               <div>
-                <div className="mb-1.5 flex justify-between text-xs text-slate-400">
+                <div className="mb-1.5 flex justify-between text-xs text-slate-500">
                   <span>Microphone level</span>
                 </div>
-                <div className="h-2 overflow-hidden rounded-full bg-slate-800">
+                <div className="h-2 overflow-hidden rounded-full bg-slate-100">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-emerald-300 transition-[width] duration-150"
+                    className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-emerald-400 transition-[width] duration-150"
                     style={{ width: `${Math.round(audioLevel * 100)}%` }}
                   />
                 </div>
               </div>
 
               <div>
-                <p className="mb-2 text-xs text-slate-400">Sounds detected</p>
+                <p className="mb-2 text-xs text-slate-500">Sounds detected</p>
                 {topSounds.length === 0 ? (
-                  <p className="text-sm text-slate-500">Quiet — nothing notable.</p>
+                  <p className="text-sm text-slate-400">Quiet — nothing notable.</p>
                 ) : (
                   <ul className="space-y-1.5">
                     {topSounds.map((s) => (
                       <li key={s.label} className="flex items-center gap-3 text-sm">
-                        <span className="flex-1 truncate text-slate-300">{s.label}</span>
-                        <div className="h-1.5 w-24 overflow-hidden rounded-full bg-slate-800">
+                        <span className="flex-1 truncate text-slate-700">{s.label}</span>
+                        <div className="h-1.5 w-24 overflow-hidden rounded-full bg-slate-100">
                           <div
-                            className="h-full rounded-full bg-sky-400"
+                            className="h-full rounded-full bg-sky-500"
                             style={{ width: `${Math.round(s.score * 100)}%` }}
                           />
                         </div>
-                        <span className="w-9 text-right text-xs tabular-nums text-slate-500">
+                        <span className="w-9 text-right text-xs tabular-nums text-slate-400">
                           {Math.round(s.score * 100)}%
                         </span>
                       </li>
@@ -147,15 +147,15 @@ export function Dashboard({ onNavigate }: { onNavigate: (tab: string) => void })
 
               {settings.phraseDetection && speechSupported && (
                 <div>
-                  <p className="mb-1 text-xs text-slate-400">Heard speech</p>
-                  <p className="min-h-5 text-sm text-slate-500 italic">
+                  <p className="mb-1 text-xs text-slate-500">Heard speech</p>
+                  <p className="min-h-5 text-sm text-slate-400 italic">
                     {lastTranscript ? `“…${lastTranscript}”` : 'Listening…'}
                   </p>
                 </div>
               )}
             </div>
           ) : (
-            <p className="py-4 text-sm text-slate-500">
+            <p className="py-4 text-sm text-slate-400">
               Start guarding to see live audio analysis here.
             </p>
           )}
@@ -166,24 +166,24 @@ export function Dashboard({ onNavigate }: { onNavigate: (tab: string) => void })
           <div className="grid grid-cols-2 gap-3">
             <button
               onClick={() => onNavigate('circle')}
-              className="rounded-xl border border-slate-800 bg-slate-950/40 p-4 text-left transition hover:border-emerald-500/40"
+              className="rounded-xl border border-slate-200 bg-slate-50/60 p-4 text-left transition hover:border-emerald-300 hover:bg-emerald-50/40"
             >
-              <Users className="mb-2 h-5 w-5 text-emerald-400" />
-              <p className="text-2xl font-semibold tabular-nums">{contacts.length}</p>
-              <p className="text-xs text-slate-400">trusted contacts</p>
+              <Users className="mb-2 h-5 w-5 text-emerald-600" />
+              <p className="text-2xl font-semibold tabular-nums text-slate-900">{contacts.length}</p>
+              <p className="text-xs text-slate-500">trusted contacts</p>
               {contacts.length === 0 && (
-                <p className="mt-1 text-[11px] text-amber-400">Add at least one →</p>
+                <p className="mt-1 text-[11px] font-medium text-amber-600">Add at least one →</p>
               )}
             </button>
             <button
               onClick={() => onNavigate('phrases')}
-              className="rounded-xl border border-slate-800 bg-slate-950/40 p-4 text-left transition hover:border-emerald-500/40"
+              className="rounded-xl border border-slate-200 bg-slate-50/60 p-4 text-left transition hover:border-emerald-300 hover:bg-emerald-50/40"
             >
-              <MessageSquareText className="mb-2 h-5 w-5 text-emerald-400" />
-              <p className="text-2xl font-semibold tabular-nums">{enabledPhrases}</p>
-              <p className="text-xs text-slate-400">distress phrases armed</p>
+              <MessageSquareText className="mb-2 h-5 w-5 text-emerald-600" />
+              <p className="text-2xl font-semibold tabular-nums text-slate-900">{enabledPhrases}</p>
+              <p className="text-xs text-slate-500">distress phrases armed</p>
               {enabledPhrases === 0 && (
-                <p className="mt-1 text-[11px] text-amber-400">Set one up →</p>
+                <p className="mt-1 text-[11px] font-medium text-amber-600">Set one up →</p>
               )}
             </button>
           </div>
@@ -196,7 +196,7 @@ export function Dashboard({ onNavigate }: { onNavigate: (tab: string) => void })
             alerts.length > 0 && (
               <button
                 onClick={() => onNavigate('history')}
-                className="text-xs text-emerald-400 hover:text-emerald-300"
+                className="text-xs font-medium text-emerald-600 hover:text-emerald-700"
               >
                 View all
               </button>
@@ -204,18 +204,18 @@ export function Dashboard({ onNavigate }: { onNavigate: (tab: string) => void })
           }
         >
           {recentAlerts.length === 0 ? (
-            <p className="py-2 text-sm text-slate-500">No alerts yet — that’s a good thing.</p>
+            <p className="py-2 text-sm text-slate-400">No alerts yet — that’s a good thing.</p>
           ) : (
             <ul className="space-y-2">
               {recentAlerts.map((a) => (
                 <li key={a.id} className="flex items-center gap-3 text-sm">
                   <AlertTriangle
                     className={`h-4 w-4 shrink-0 ${
-                      a.status === 'sent' ? 'text-rose-400' : 'text-slate-500'
+                      a.status === 'sent' ? 'text-rose-500' : 'text-slate-300'
                     }`}
                   />
-                  <span className="flex-1 truncate text-slate-300">{describeTrigger(a)}</span>
-                  <span className="text-xs whitespace-nowrap text-slate-500">
+                  <span className="flex-1 truncate text-slate-700">{describeTrigger(a)}</span>
+                  <span className="text-xs whitespace-nowrap text-slate-400">
                     {new Date(a.createdAt).toLocaleTimeString([], {
                       hour: '2-digit',
                       minute: '2-digit',
@@ -246,10 +246,10 @@ function StatusChip({
     <span
       className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 ${
         busy
-          ? 'border-sky-500/30 bg-sky-500/10 text-sky-300'
+          ? 'border-sky-200 bg-sky-50 text-sky-700'
           : ok
-            ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
-            : 'border-slate-700 bg-slate-900 text-slate-400'
+            ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+            : 'border-slate-200 bg-slate-50 text-slate-500'
       }`}
     >
       {icon}

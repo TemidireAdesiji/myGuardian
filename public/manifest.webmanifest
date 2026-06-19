@@ -4,8 +4,8 @@
   "description": "On-device personal safety monitoring with trusted-circle alerts.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0b1220",
-  "theme_color": "#0b1220",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
   "icons": [
     {
       "src": "/shield.svg",
